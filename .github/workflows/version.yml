@@ -1,0 +1,37 @@
+name: Cngpac Version
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".changenotes/prepare.json"
+
+permissions:
+  id-token: write
+  contents: write
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        name: Install pnpm
+        with:
+          version: 12
+
+      - uses: actions/setup-node@v4
+        name: Setup runtime
+        with:
+          node-version: 26.13.0
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Version
+        run: pnpm exec cngpac version --commit --tag --push --publish --release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
